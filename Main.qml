@@ -14,13 +14,17 @@ Rectangle {
     }
 
     property int hour: new Date().getHours()
-    readonly property string modeSetting: (config.mode || "dark").toLowerCase()
+    readonly property string modeSetting: (config.mode || "system").toLowerCase()
     readonly property int lightFrom: hourSetting(config.lightFrom, 7)
     readonly property int darkFrom: hourSetting(config.darkFrom, 19)
     readonly property bool daytime: lightFrom < darkFrom
         ? (hour >= lightFrom && hour < darkFrom)
         : (hour >= lightFrom || hour < darkFrom)
-    readonly property bool isLight: modeSetting === "light" || (modeSetting === "auto" && daytime)
+    readonly property bool systemLight: Qt.styleHints.colorScheme === Qt.Light
+    readonly property bool systemDark: Qt.styleHints.colorScheme === Qt.Dark
+    readonly property bool isLight: modeSetting === "light"
+        || (modeSetting === "system" ? (systemLight || (!systemDark && daytime))
+                                     : (modeSetting === "auto" && daytime))
 
     readonly property color pageColor: isLight ? "#e3e8f1" : "#07090d"
     readonly property color ink: isLight ? "#141a26" : "#eef1f7"

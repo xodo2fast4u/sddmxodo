@@ -1,20 +1,5 @@
 <h1 align="center">Xodo</h1>
 
-<p align="center">
-  <a href="https://github.com/xodo2fast4u/sddmxodo/blob/master/LICENSE">
-    <img src="https://img.shields.io/badge/license-MIT-2E8B57?style=for-the-badge" alt="License: MIT" />
-  </a>
-  <a href="https://wiki.archlinux.org/title/SDDM">
-    <img src="https://img.shields.io/badge/SDDM-0.21%2B-0078D4?style=for-the-badge&logo=linux" alt="SDDM 0.21+" />
-  </a>
-  <a href="https://www.qt.io/">
-    <img src="https://img.shields.io/badge/Qt-6-41CD52?style=for-the-badge&logo=qt" alt="Qt 6" />
-  </a>
-  <a href="https://github.com/xodo2fast4u/sddmxodo">
-    <img src="https://img.shields.io/badge/status-active-2ECC71?style=for-the-badge" alt="Status: active" />
-  </a>
-</p>
-
 Xodo is a sleek, modern, dark-layered login theme for the Simple Desktop Display Manager (SDDM), built with Qt 6 QML. Featuring a bold digital clock and date display, an elegant floating card interface, seamless desktop session selection and integrated power controls, Xodo provides a polished and distraction-free entry to your Linux desktop.
 
 ## Disclaimer
@@ -26,7 +11,6 @@ Please ensure you:
 - **Maintain fallback access**: Keep an alternative display manager or virtual console (`Ctrl + Alt + F3` / `F4`) accessible in case of misconfiguration.
 - **Verify Qt 6 dependencies**: Ensure your distribution's SDDM package includes Qt 6 greeter support (`sddm-greeter-qt6`).
 
-> [!NOTE]
 > Xodo requires SDDM 0.21 or newer with Qt 6 QML support enabled. Older distributions running SDDM with Qt 5 greeters are not supported.
 
 ## Why Xodo?
@@ -156,21 +140,24 @@ Xodo reads its appearance settings from `theme.conf`.
 | `background`      | Filename or relative path to the background                         | `wallpaper.png` |
 | `backgroundLight` | Optional separate background used in light mode, empty reuses above | empty           |
 | `font`            | Font family applied to all UI text elements                         | `Adwaita Sans`  |
-| `mode`            | `dark`, `light` or `auto`                                           | `auto`          |
+| `mode`            | `system`, `dark`, `light` or `auto`                                 | `system`        |
 | `lightFrom`       | Hour (0 to 23) when `auto` switches to light                        | `7`             |
 | `darkFrom`        | Hour (0 to 23) when `auto` switches back to dark                    | `19`            |
 
 ### Light and dark mode
 
-SDDM runs before you log in, as its own system user, so it cannot see your desktop color scheme. Xodo therefore decides by itself using `mode`:
+`mode` controls which palette is used:
 
+- `system` follows the color scheme reported to the greeter by Qt. If the greeter cannot report one, it falls back to the time based rule below.
 - `dark` always uses the dark palette.
 - `light` always uses the light palette.
 - `auto` uses the light palette between `lightFrom` and `darkFrom` by the machine clock and the dark palette the rest of the day.
 
+The SDDM greeter runs as its own system user before anyone logs in, so it cannot read your desktop settings. The color scheme it sees comes from the Qt platform on the greeter side. If `system` always picks dark while your desktop is light, set `mode=light` or `mode=auto` instead.
+
 ```ini
 [General]
-mode=light
+mode=system
 ```
 
 The bundled wallpaper is dark. In light mode it is covered by a pale tint, so for the best result set `backgroundLight` to a brighter image placed next to `theme.conf`.
